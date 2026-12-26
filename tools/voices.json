@@ -1,7 +1,7 @@
 {
   "base": "A family cartoon about sea animals. Natural, everyday Bangladeshi Bangla, acted like a good animated film, not read aloud. FULL, CLEAR voice. No whispering. Not an advertisement. Every paragraph is one separate line from a different moment of the film: say each one completely, and leave two full seconds of silence between paragraphs.",
   "cast": {
-    "hero": {"voice": "Umbriel", "style": "You are Tiffy, a sleepy adult cartoon turtle who misses his best friend. Tired and slow when he is sad, quietly determined when he decides something, warm and simple with friends."},
+    "hero": {"own": "ElevenLabs, made by the owner", "voice": "Umbriel", "style": "You are Tiffy, a sleepy adult cartoon turtle who misses his best friend. Tired and slow when he is sad, quietly determined when he decides something, warm and simple with friends."},
     "ahi": {"voice": "Leda", "style": "You are Ahi, a cheerful grown-up cartoon turtle woman: bright, warm, playful, with light laughter. Brave and loud in a fight, soft at the end."},
     "letters": {"voice": "Leda", "style": "You are Ahi, a grown-up cartoon turtle woman, reading aloud letters she wrote to a friend. Slow, warm, a small smile in the voice, like a memory in a film."},
     "lalu": {"voice": "Puck", "style": "You are Lalu, a small, funny, fast-talking clownfish and best friend. Lively, a bit annoyed, scared in the dark, always loyal. Short lines are quick cheerful shouts."},

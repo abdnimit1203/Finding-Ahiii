@@ -20,4 +20,4 @@ All CC0 or public domain, so no credit is required. Listed anyway, with thanks.
 The arcade beeps are made in code (`js/audio.js`). Font: [Baloo Da 2](https://fonts.google.com/specimen/Baloo+Da+2), SIL Open Font License.
 
 ## Voices
-All voices are AI voices, made with Google Gemini text to speech.
+All voices are AI voices, made with Google Gemini text to speech; Tiffy's voice is made with ElevenLabs.

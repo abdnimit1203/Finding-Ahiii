@@ -60,6 +60,6 @@ Add a block to `STAGES` in `js/stages.js`, at the place where it should come in 
 
 `part: true` hides a stage from the chapter buttons. A new look goes into `THEMES` (`world.js`), a new villain into `villains.js` next to the others (use `bossBase`), a new speaker into `CAST` (`creatures.js`).
 
-New lines get a voice with `python tools/voices.py make` (free Gemini key; see the top of that file). Without one they are shown with beeps.
+New lines get a voice with `python tools/voices.py make` (free Gemini key; see the top of that file). Tiffy's voice comes from ElevenLabs, so his new lines are not made by this command. Lines without a voice are shown with beeps.
 
 Sources of all sounds: `CREDITS.md`.

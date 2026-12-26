@@ -9,6 +9,9 @@
 
 A voice belongs to the words of its line, not to a number: lines and stages can be added or moved freely.
 Changed words need a new voice. Voices and acting notes per character: voices.json.
+A recording made elsewhere (ElevenLabs): save it as voice-work/<name>.wav (24 kHz, mono) with <name>.json, the list of
+line ids in it, delete the old mp3s of those lines, and run `cut <name>`. VOICE_GAP=.57 when pauses inside lines are long.
+
 Keys: GEMINI_API_KEY (and GEMINI_API_KEY_2) from the environment, or from the file named in VOICE_ENV, or .env here.
 The free tier gives about 10 requests a day per key and model. TTS_MODEL picks another model."""
 import base64, concurrent.futures, difflib, hashlib, io, json, os, re, subprocess, sys, urllib.error, urllib.request, wave
@@ -109,14 +112,18 @@ def cut(job, L, keep=()):
     note, key = f'{WORK}/{job}.heard.json', [[round(float(v), 2) for v in p] for p in P]
     H = json.load(open(note, encoding='utf8')) if os.path.exists(note) else {}
     if H.get('key') != key:
-        parts = []
-        for n, p in enumerate(P): parts += [{'text': f'clip {n}:'}, {'inlineData': {'mimeType': 'audio/wav', 'data': base64.b64encode(as_wav(clip(*p))).decode()}}]
-        parts.append({'text': 'Transcribe each clip exactly as heard, in Bangla script, keeping dialect words. A clip may be one word or only laughter or breath. Do not correct anything. JSON array of {"n":clip number,"heard":text}, one entry for every clip.'})
-        for m in ['gemini-3.5-flash-lite', 'gemini-3-flash-preview', 'gemini-flash-latest']:
-            try: got = {o['n']: o['heard'] for o in json.loads(ask(m, {'contents': [{'parts': parts}], 'generationConfig': {'responseMimeType': 'application/json', 'temperature': 0}}, 120)['candidates'][0]['content']['parts'][0]['text'])}; break
-            except (TypeError, KeyError, ValueError): got = None
-        if not got: print(f'{job}: could not be checked now, run `cut` later'); return []
-        H = {'key': key, 'heard': [got.get(n, '') for n in range(len(P))]}
+        def hear(p):  # one clip per request: with more, the model spreads the words over the wrong clips
+            parts = [{'inlineData': {'mimeType': 'audio/wav', 'data': base64.b64encode(as_wav(clip(*p))).decode()}},
+                     {'text': 'Transcribe exactly as heard, in Bangla script, keeping dialect words. It may be one word or only laughter or breath. Do not correct anything. JSON: {"heard":text}'}]
+            t = None
+            for m in ['gemini-3.5-flash-lite', 'gemini-3-flash-preview', 'gemini-flash-latest']:
+                try: t = json.loads(ask(m, {'contents': [{'parts': parts}], 'generationConfig': {'responseMimeType': 'application/json', 'temperature': 0}}, 60)['candidates'][0]['content']['parts'][0]['text'])['heard']
+                except (TypeError, KeyError, ValueError): continue
+                if letters_only(t) or not re.search('[a-z]{3}', t): break      # sometimes it answers in Latin letters
+            return t
+        with concurrent.futures.ThreadPoolExecutor(5) as pool: got = list(pool.map(hear, P))
+        if None in got: print(f'{job}: could not be checked now, run `cut` later'); return []
+        H = {'key': key, 'heard': got}
         json.dump(H, open(note, 'w', encoding='utf8'), ensure_ascii=False)
     heard = [letters_only(t) for t in H['heard']]
     N, M, T = len(rows), len(P), [letters_only(r['text']) for r in rows]
@@ -157,6 +164,7 @@ def main():
     if what == 'make':
         jobs = []
         for who in CFG['cast']:
+            if CFG['cast'][who].get('own') and who not in args[1:]: continue  # recorded by the owner: ask for the new lines
             rows = [l for l in L.values() if l['who'] == who and not have(l['id']) and (len(args) < 2 or who in args[1:])]
             for k in range(0, len(rows), MOST): jobs.append((line_id(who, ''.join(r['id'] for r in rows[k:k + MOST])), rows[k:k + MOST]))
         with concurrent.futures.ThreadPoolExecutor(3) as pool:
