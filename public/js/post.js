@@ -10,7 +10,7 @@ precision highp float;
 in vec2 uv; out vec4 o;
 uniform sampler2D tex;
 uniform vec2 size;      // picture size in game units
-uniform float time, water, rays, chroma, flash, iris, bloom, vig, sepia, camx;
+uniform float lite, time, water, rays, chroma, flash, iris, bloom, vig, sepia, camx;
 uniform vec3 tint, rayColor, flashColor;
 uniform vec2 center;    // of the round fade
 uniform vec4 shock[4];  // x, y, age, strength
@@ -33,18 +33,22 @@ void main(){
     float ring = smoothstep(.09,0.,abs(l-r));
     u -= normalize(d+1e-5)/vec2(asp,1.)*ring*.035*s.w*max(0.,1.-s.z*1.3);
   }
-  vec2 off = (uv-.5)*(.0012+chroma*.016);
+  vec2 off = (uv-.5)*(.0004+chroma*.016);
   vec3 c = vec3(textureLod(tex,u+off,0.).r, textureLod(tex,u,0.).g, textureLod(tex,u-off,0.).b);
+  if(lite<.5){
   vec2 e = vec2(.012/asp,.012);
   vec3 b = textureLod(tex,u+e,4.).rgb+textureLod(tex,u-e,4.).rgb+textureLod(tex,u+vec2(e.x,-e.y),4.).rgb+textureLod(tex,u+vec2(-e.x,e.y),4.).rgb;
   b = b*.25; vec3 b2 = textureLod(tex,u,6.).rgb;
   c += (max(b-.62,0.)*1.1 + max(b2-.55,0.)*.5)*bloom;
+  }
   if(rays>.001){
     float slant = (uv.x*asp + camx*.0004) - (1.-uv.y)*.42;
     float n = sin(slant*7.+time*.23)*.5+sin(slant*13.-time*.31)*.3+sin(slant*23.+time*.17)*.2;
     c += rayColor*smoothstep(.05,1.,n)*pow(uv.y,1.5)*.24*rays;
+    if(lite<.5 && uv.y<.45){
     float k = pow(1.-wave(vec2(uv.x*asp*7.+camx*.013, uv.y*16.)),3.);
     c += rayColor*k*.32*rays*smoothstep(.45,.0,uv.y);
+    }
   }
   c *= tint;
   c = mix(c, c*c*(3.-2.*c), .2);
@@ -110,7 +114,9 @@ void main(){
     }
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
-    gl.generateMipmap(gl.TEXTURE_2D);
+    // The blurred copies are only needed for the bloom
+    if (!values.lite) gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, values.lite ? gl.LINEAR : gl.LINEAR_MIPMAP_LINEAR);
     for (const [name, v] of Object.entries(values)) {
       if (!U[name]) continue;
       if (typeof v === 'number') gl.uniform1f(U[name], v);

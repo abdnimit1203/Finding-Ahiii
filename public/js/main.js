@@ -10,6 +10,7 @@ function saveGame() {
 
 function loadLevel(i) {
   const def = STAGES[i];
+  trySharper();
   const L = {...def, index: i, solids: [], hides: [], currents: [], met: new Set(), check: null};
   G.level = L;
   Object.assign(G, {ents: [], shots: [], parts: [], actors: [], boss: null, dark: L.dark || 0, ink: 0, slow: 1, hideEnts: false});
@@ -462,7 +463,7 @@ function drawWorld() {
   c.restore();
   const dark = Math.max(G.dark, G.ink * 0.9);
   if (dark > 0.02) drawDark(c, dark);
-  drawFront(c);
+  if (!STEPS[speed.step].lite) drawFront(c);
 }
 
 let last = 0;
@@ -494,7 +495,7 @@ function frame(now) {
   post.shocks.forEach((s, i) => shocks.set([s.x, s.y, s.age, s.power], i * 4));
   present(screen2d, {
     size: [cam.w, cam.h], time: G.time % 1000, camx: beach ? 0 : cam.x, water: beach ? 0 : 1, rays: beach ? 0 : T.rays * (1 - G.dark * 0.6), chroma: post.chroma, flash: post.flash * 0.9, iris: post.iris, bloom: beach ? 0.4 : 0.42 + G.dark * 0.4,
-    vig: (beach ? 0.45 : 0.62) + weak * 0.3, sepia: post.sepia, tint, rayColor: T.ray, flashColor: post.flashColor, center: post.center, shock: shocks,
+    vig: (beach ? 0.45 : 0.62) + weak * 0.3, sepia: post.sepia, tint, rayColor: T.ray, flashColor: post.flashColor, center: post.center, shock: shocks, lite: STEPS[speed.step].lite ? 1 : 0,
   });
 }
 

@@ -69,15 +69,45 @@ function layout() {
 const toApp = (e) => (turned ? {x: e.clientY, y: window.innerWidth - e.clientX} : {x: e.clientX, y: e.clientY});
 const toWorld = (p) => ({x: cam.x + ((p.x / cssW) * cam.w) / cam.z, y: cam.y + ((p.y / cssH) * cam.h) / cam.z});
 
-/** Slow device: draw fewer pixels. Never goes back up, so it does not flicker */
-let slowFrames = 0;
+/**
+ * Slow device: first the costly light effects go, then some pixels, never below 70 %.
+ * If even the last step does not make it faster, the picture was not the reason (a battery saver
+ * holds many phones at 30 pictures a second), so everything comes back and stays.
+ */
+const STEPS = [{pixels: 1, lite: false}, {pixels: 1, lite: true}, {pixels: 0.84, lite: true}, {pixels: 0.7, lite: true}];
+const speed = {step: 0, times: [], skip: 40, first: 0, fixed: false, failed: [0, 0, 0, 0], fps: 60};
+function setStep(n) {
+  speed.step = n;
+  speed.times = [];
+  speed.skip = 25;
+  if (quality === STEPS[n].pixels) return;
+  quality = STEPS[n].pixels;
+  layout();
+}
 function watchSpeed(ms) {
-  slowFrames = ms > 24 && ms < 200 ? slowFrames + 1 : Math.max(0, slowFrames - 0.5);
-  if (slowFrames > 45 && quality > 0.5) {
-    quality = Math.max(0.5, quality - 0.15);
-    slowFrames = 0;
-    layout();
+  if (ms > 0 && ms < 150) speed.fps += (1000 / ms - speed.fps) * 0.03;
+  // Loading and coming back from another app say nothing about the speed
+  if (ms > 150) { speed.skip = 25; speed.times = []; return; }
+  if (speed.fixed || speed.skip-- > 0) return;
+  speed.times.push(ms);
+  if (speed.times.length < 70) return;
+  const usual = speed.times.sort((a, b) => a - b)[35];
+  speed.times = [];
+  if (usual < 21.5) { speed.first = 0; return; }
+  speed.failed[speed.step]++;
+  speed.first ||= usual;
+  if (speed.step < STEPS.length - 1) setStep(speed.step + 1);
+  else if (usual > speed.first * 0.88) {
+    speed.fixed = true;
+    setStep(0);
   }
+}
+/** A new stage may be lighter: try one step sharper, unless that was too slow twice */
+function trySharper() {
+  speed.skip = 40;
+  speed.times = [];
+  speed.first = 0;
+  if (speed.step > 0 && speed.failed[speed.step - 1] < 2) setStep(speed.step - 1);
 }
 
 /* ---------- input ---------- */
@@ -393,6 +423,7 @@ const UI = {
     G.paused = on;
     $('menu').hidden = !on;
     $('sound').textContent = Sound.isMuted() ? 'সাউন্ড চালু করো' : 'সাউন্ড বন্ধ করো';
+    $('info').textContent = `${bn(Math.round(speed.fps))} FPS · ছবি ${bn(Math.round(quality * 100))}%${STEPS[speed.step].lite ? ' · হালকা আলো' : ''}`;
     if (!on) J.menu();
   },
   playing(on) {
