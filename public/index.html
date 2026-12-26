@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>আহির খোঁজে</title>
+<meta name="description" content="তোয়ালেওয়ালা এক ক্লান্ত কচ্ছপ, আর তার হারিয়ে যাওয়া আহি। সাগরের নিচে ছোট্ট একটা অ্যাডভেঞ্চার গেম।">
+<meta name="theme-color" content="#0d2f55">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preload" href="fonts/baloo-bengali.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="view"></canvas>
+  <div class="bar top"></div><div class="bar bottom"></div>
+
+  <div id="hud" hidden>
+    <div id="hearts" aria-label="জীবন"></div>
+    <div id="pearls"><i></i><b>০</b></div>
+    <div id="letters"><i></i><b>০</b></div>
+  </div>
+  <div id="bossbar" hidden><span></span><div><i></i></div></div>
+  <button id="pause" class="round" aria-label="থামাও" hidden><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+
+  <div id="touch" hidden>
+    <div id="stick"><i></i></div>
+    <button id="btn-throw" aria-label="পাথর ছোড়ো"><svg viewBox="0 0 48 48"><path d="M10 27c-1-9 6-16 15-16 8 0 14 5 14 13 0 9-7 14-15 14-7 0-13-4-14-11Z"/><path d="M18 20c3-3 7-4 11-3"/></svg><span>পাথর</span></button>
+    <button id="btn-dash" aria-label="জোরে সাঁতার"><svg viewBox="0 0 48 48"><path d="M10 12l12 12-12 12M24 12l12 12-12 12"/></svg><span>ছুট</span></button>
+  </div>
+
+  <div id="hint" hidden></div>
+  <div id="card" hidden><small></small><h2></h2><p></p></div>
+  <button id="skip" hidden>বাদ দাও ›</button>
+  <div id="dialog" hidden>
+    <canvas width="220" height="220"></canvas>
+    <div><b></b><p></p></div>
+    <span class="next" aria-hidden="true"></span>
+  </div>
+
+  <section id="title" class="screen">
+    <h1>আহির <em>খোঁজে</em></h1>
+    <p>একটা কচ্ছপ, একটা তোয়ালে, আর একটা কথা রাখার গল্প</p>
+    <div class="row"><button class="main" id="play">শুরু করো</button><button id="continue" hidden>চালিয়ে যাও</button></div>
+    <div id="chapters"></div>
+  </section>
+  <section id="menu" class="screen dim" hidden>
+    <h2>একটু জিরাই</h2>
+    <div class="col">
+      <button class="main" id="resume">চলো আবার</button>
+      <button id="sound"></button>
+      <button id="full">ফুল স্ক্রিন</button>
+      <button id="home">শুরুর পাতা</button>
+    </div>
+    <p class="keys">নড়াচড়া: তীর / WASD · পাথর: Space বা মাউস · ছুট: Shift</p>
+  </section>
+  <section id="over" class="screen dim" hidden>
+    <h2>ইশ!</h2><p></p>
+    <div class="row"><button class="main" id="again">আবার খেলো</button><button id="quit">শুরুর পাতা</button></div>
+    <small>শেষ চেকপয়েন্ট থেকে শুরু হবে</small>
+  </section>
+  <section id="end" class="screen" hidden></section>
+</div>
+<script src="js/sfx-data.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/aquarium-art.js"></script>
+<script src="js/art.js"></script>
+<script src="js/post.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/world.js"></script>
+<script src="js/creatures.js"></script>
+<script src="js/villains.js"></script>
+<script src="js/scenes.js"></script>
+<script src="js/stages.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
