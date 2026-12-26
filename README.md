@@ -1,6 +1,6 @@
-# আহির খোঁজে (Finding Ahi)
+# আহির খোঁজে (Finding Ahiii)
 
-A small story game for phone and desktop: a tired turtle takes the towel off his head, ties it on as a cape and goes to look for Ahi.
+A small story game for phone and desktop: a tired turtle takes the towel off his head, ties it on as a cape and goes to look for Ahiii.
 Continues the joke of the VectorTrim aquarium ("আমার আহিই টা কই?").
 
 Plain HTML, CSS and JavaScript. No framework, no build step, no dependencies.
@@ -22,7 +22,7 @@ All paths are inside `public/`.
 
 | File | Purpose |
 | :--- | :--- |
-| `js/stages.js` | **All stages, their stories and Ahi's letters.** Start here to add or change something |
+| `js/stages.js` | **All stages, their stories and Ahiii's letters.** Start here to add or change something |
 | `js/villains.js` | The three villains and their attacks |
 | `js/creatures.js` | Turtle, helper fish, enemies, pearls, letters, checkpoints, names and voices (`CAST`) |
 | `js/world.js` | Themes (colours, hills, plants), floor, darkness |
