@@ -13,7 +13,7 @@ function loadLevel(i) {
   trySharper();
   const L = {...def, index: i, solids: [], hides: [], currents: [], met: new Set(), check: null};
   G.level = L;
-  Object.assign(G, {ents: [], shots: [], parts: [], actors: [], boss: null, dark: L.dark || 0, ink: 0, slow: 1, hideEnts: false});
+  Object.assign(G, {ents: [], shots: [], parts: [], actors: [], boss: null, dark: L.dark || 0, ink: 0, slow: 1, hideEnts: false, named: false});
   UI.boss(null);
   UI.hint('');
   L.build(builder(L));
@@ -67,14 +67,14 @@ function toTitle() {
 }
 function titleButtons() {
   $('continue').hidden = save.best < 0;
-  $('play').textContent = save.best < 0 ? 'শুরু করো' : 'নতুন করে শুরু';
+  $('play').textContent = tr(save.best < 0 ? 'শুরু করো' : 'নতুন করে শুরু');
   const box = $('chapters');
   box.replaceChildren();
   if (save.best < 0) return;
   STAGES.forEach((s, i) => {
     if (s.part) return;
     const el = document.createElement('button');
-    el.textContent = `${bn(s.chapter)}. ${s.title}`;
+    el.textContent = `${bn(s.chapter)}. ${tr(s.title)}`;
     el.disabled = i > save.best;
     el.onclick = () => begin(() => playStage(i));
     box.append(el);
@@ -225,7 +225,7 @@ async function runStage(i, fresh) {
       aimIris();
       await irisTo(2.6);
     }
-    aside(() => UI.card(L.part ? '' : `অধ্যায় ${bn(L.chapter)}`, L.title, L.sub));
+    aside(() => UI.card(L.part ? '' : `${tr('অধ্যায়')} ${bn(L.chapter)}`, L.title, L.sub));
     await L.run(L);
     fresh = true;
   }
@@ -337,6 +337,14 @@ async function ending() {
     burst('heart', mid, cam.h * 0.7, 14, 130, {life: 2.6});
     await tween(6, (k) => { Beach.zoom = lerp(1.12, 1.3, k); });
     await say(
+      ['ahi', 'সবাই তোমাকে "তোয়ালে মিয়া" ডাকে। তোমার আসল নামটা কেউ জিজ্ঞেসই করে নাই, না?', 'open'],
+      heroSays('না... কেউ কোনোদিন করে নাই।', 'sad'),
+      ['ahi', 'আমি তো জানি। টিফ্ফি। আমার তোয়ালেওয়ালা টিফ্ফি।', 'love']);
+    G.named = true;
+    J.letter();
+    burst('heart', mid, cam.h * 0.7, 16, 140, {life: 2.6});
+    await wait(1.6);
+    await say(
       ['ahi', 'কালকে আবার আসবা?', 'happy'],
       heroSays('কালকে, পরশু, তার পরের দিনও। প্রতিদিন।', 'love'));
     Beach.sun = Math.max(Beach.sun, 0.8);
@@ -351,7 +359,7 @@ async function ending() {
   save.stage = 0;
   saveGame();
   const box = $('end');
-  box.innerHTML = `<h2>সমাপ্ত</h2><p>আহিকে পাওয়া গেছে ♥ চিঠি ${bn(G.letters.length)}/${bn(LETTERS.length)} · মুক্তা ${bn(G.pearls)}</p><div class="row"><button class="main">শুরুর পাতা</button></div><small>সঙ্গীত ও শব্দ (CC0 / পাবলিক ডোমেইন): Cleyton Kauffman, SubspaceAudio, nene, Centurion_of_war, isaiah658, Some Weirdo, rubberduck, trazzz123, BigSoundBank, OpenGameArt। তিমির গান আসল রেকর্ডিং।</small>`;
+  box.innerHTML = `<h2>${tr('সমাপ্ত')}</h2><p>${tr('আহিকে পাওয়া গেছে')} ♥ ${tr('চিঠি')} ${bn(G.letters.length)}/${bn(LETTERS.length)} · ${tr('মুক্তা')} ${bn(G.pearls)}<br><b>${tr('তোয়ালেওয়ালা কচ্ছপটার নাম টিফ্ফি')} 🐢</b></p><div class="row"><button class="main">${tr('শুরুর পাতা')}</button></div><small>${tr('সঙ্গীত ও শব্দ (CC0 / পাবলিক ডোমেইন)')}: Cleyton Kauffman, SubspaceAudio, nene, Centurion_of_war, isaiah658, Some Weirdo, rubberduck, trazzz123, BigSoundBank, OpenGameArt. ${tr('তিমির গান আসল রেকর্ডিং।')}</small>`;
   box.querySelector('button').onclick = toTitle;
   box.hidden = false;
   G.mode = 'end';
@@ -363,7 +371,17 @@ $('play').onclick = () => begin(newGame);
 $('continue').onclick = () => begin(() => playStage(Math.min(save.stage || 0, STAGES.length - 1)));
 $('pause').onclick = () => UI.togglePause(true);
 $('resume').onclick = () => UI.togglePause(false);
-$('sound').onclick = () => { Sound.toggle(); $('sound').textContent = Sound.isMuted() ? 'সাউন্ড চালু করো' : 'সাউন্ড বন্ধ করো'; };
+$('sound').onclick = () => { Sound.toggle(); UI.menuWords(); };
+for (const el of document.querySelectorAll('.lang')) el.onclick = () => {
+  Lang.toggle();
+  titleButtons();
+  UI.menuWords();
+  UI.count('pearls', G.pearls);
+  UI.count('letters', G.letters.length);
+  UI.hint('');
+  Talk.again();
+  if (!$('bossbar').hidden && G.boss) UI.boss(G.boss.name, G.boss.hp / G.boss.full);
+};
 $('full').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {}); };
 $('full').classList.toggle('no', !document.fullscreenEnabled);
 $('home').onclick = $('quit').onclick = toTitle;
@@ -405,7 +423,7 @@ function update(dt) {
   G.ink = Math.max(0, G.ink - dt / 3.4);
   if (P.dead > 2.3 && $('over').hidden) {
     $('over').hidden = false;
-    $('over').querySelector('p').textContent = pick(COMFORT);
+    $('over').querySelector('p').textContent = tr(pick(COMFORT));
     J.over();
   }
 }
@@ -501,6 +519,7 @@ function frame(now) {
 
 G.letters = [...save.letters];
 G.pearls = save.pearls;
+Lang.apply();
 layout();
 toTitle();
 requestAnimationFrame(frame);

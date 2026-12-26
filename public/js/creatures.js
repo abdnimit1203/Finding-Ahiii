@@ -27,7 +27,7 @@ const turtleFace = (colors) => (c, mood, t) => {
   c.restore();
 };
 const CAST = {
-  hero: {name: 'কচ্ছপ', pitch: 0.75, face: (c, m, t) => turtleFace(P.wear)(c, m, t)},
+  hero: {get name() { return G.named ? 'টিফ্ফি' : 'কচ্ছপ'; }, pitch: 0.75, face: (c, m, t) => turtleFace(P.wear)(c, m, t)},
   ahi: {name: 'আহি', pitch: 1.55, face: turtleFace(PINK)},
   lalu: {name: 'লালু', pitch: 1.3, start: ['cute3', 'cute5'], face: fishFace('lalu')},
   neela: {name: 'নীলা', pitch: 1.1, start: 'cute2', face: fishFace('neela', 44)},

@@ -29,6 +29,7 @@ All paths are inside `public/`.
 | `js/scenes.js` | Figures of the story scenes and the beach |
 | `js/main.js` | Intro, ending, saving, buttons, the loop |
 | `js/engine.js` | Screen, input, camera, particles, dialogue, scene timing |
+| `js/english.js` | The English version: every Bangla line and its translation. Add new lines here too |
 | `js/post.js` | WebGL layer: water bend, light rays, bloom, shock waves |
 | `js/audio.js` | Effects, music, arcade beeps |
 | `js/art.js`, `js/aquarium-art.js` | Drawings; the second file comes from VectorTrim |

@@ -4,7 +4,7 @@ const WH = 760; // height of the world
 const $ = (id) => document.getElementById(id);
 const rand = (a, b) => a + Math.random() * (b - a);
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
-const bn = (n) => String(n).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[d]);
+const bn = (n) => (Lang.en ? String(n) : String(n).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[d]));
 const near = (a, b, r) => Math.hypot(a.x - b.x, a.y - b.y) < r;
 /** Moves a value towards another at a speed that does not depend on the frame rate */
 const glide = (v, to, rate, dt) => v + (to - v) * (1 - Math.exp(-rate * dt));
@@ -305,6 +305,7 @@ const Talk = (() => {
   const name = box.querySelector('b');
   const text = box.querySelector('p');
   const letters = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter('bn', {granularity: 'grapheme'}) : null;
+  const split = (words) => (letters ? [...letters.segment(words)].map((s) => s.segment) : [...words]);
   let line = null;
   let shown = 0;
   let clock = 0;
@@ -326,13 +327,13 @@ const Talk = (() => {
       for (const [who, words, mood] of lines) {
         if (G.skipping) break;
         const cast = CAST[who];
-        line = {cast, mood, parts: letters ? [...letters.segment(words)].map((s) => s.segment) : [...words]};
+        line = {cast, mood, words, parts: split(tr(words))};
         shown = 0;
         clock = 0;
         done = false;
         box.hidden = false;
         box.classList.toggle('villain', !!cast.villain);
-        name.textContent = cast.name;
+        name.textContent = tr(cast.name);
         text.textContent = '';
         if (cast.start) sfx(cast.start, {vol: 0.8, rate: cast.rate || 1});
         await until(() => done || G.skipping);
@@ -368,6 +369,14 @@ const Talk = (() => {
       line = null;
       box.hidden = true;
     },
+    /** The language was changed in the middle of a line */
+    again() {
+      if (!line) return;
+      line.parts = split(tr(line.words));
+      shown = line.parts.length;
+      text.textContent = tr(line.words);
+      name.textContent = tr(line.cast.name);
+    },
     get open() { return !!line; },
     get height() { return box.offsetHeight; },
   };
@@ -396,14 +405,14 @@ const UI = {
   boss(name, part) {
     $('bossbar').hidden = !name;
     if (!name) return;
-    $('bossbar').firstElementChild.textContent = name;
+    $('bossbar').firstElementChild.textContent = tr(name);
     $('bossbar').querySelector('i').style.transform = `scaleX(${Math.max(0, part)})`;
   },
   async card(small, title, sub) {
     const el = $('card');
     el.children[0].textContent = small;
-    el.children[1].textContent = title;
-    el.children[2].textContent = sub || '';
+    el.children[1].textContent = tr(title);
+    el.children[2].textContent = tr(sub || '');
     el.hidden = true;
     void el.offsetWidth;
     el.hidden = false;
@@ -414,7 +423,7 @@ const UI = {
   hint(text, s = 5) {
     $('hint').hidden = true;
     void $('hint').offsetWidth;
-    $('hint').textContent = text;
+    $('hint').textContent = tr(text);
     $('hint').hidden = !text;
     this.hintTime = s;
   },
@@ -422,9 +431,12 @@ const UI = {
     if (G.mode === 'title' || G.mode === 'dead' || G.mode === 'end') return;
     G.paused = on;
     $('menu').hidden = !on;
-    $('sound').textContent = Sound.isMuted() ? 'সাউন্ড চালু করো' : 'সাউন্ড বন্ধ করো';
-    $('info').textContent = `${bn(Math.round(speed.fps))} FPS · ছবি ${bn(Math.round(quality * 100))}%${STEPS[speed.step].lite ? ' · হালকা আলো' : ''}`;
+    this.menuWords();
     if (!on) J.menu();
+  },
+  menuWords() {
+    $('sound').textContent = tr(Sound.isMuted() ? 'সাউন্ড চালু করো' : 'সাউন্ড বন্ধ করো');
+    $('info').textContent = `${bn(Math.round(speed.fps))} FPS · ${tr('ছবি')} ${bn(Math.round(quality * 100))}%${STEPS[speed.step].lite ? ` · ${tr('হালকা আলো')}` : ''}`;
   },
   playing(on) {
     $('hud').hidden = $('pause').hidden = !on;
@@ -557,7 +569,8 @@ function glow(c, x, y, r, color = 'gold', alpha = 1) {
   c.restore();
 }
 /** A small white speech bubble inside the picture */
-function balloon(c, x, y, text, alpha = 1, size = 17) {
+function balloon(c, x, y, words, alpha = 1, size = 17) {
+  const text = tr(words);
   c.save();
   c.globalAlpha = alpha;
   c.font = `600 ${size}px Baloo, "Noto Sans Bengali", "Nirmala UI", sans-serif`;

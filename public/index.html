@@ -48,14 +48,18 @@
     <p>একটা কচ্ছপ, একটা তোয়ালে, আর একটা কথা রাখার গল্প</p>
     <div class="row"><button class="main" id="play">শুরু করো</button><button id="continue" hidden>চালিয়ে যাও</button></div>
     <div id="chapters"></div>
+    <button class="lang corner">English</button>
   </section>
   <section id="menu" class="screen dim" hidden>
     <h2>একটু জিরাই</h2>
     <div class="col">
       <button class="main" id="resume">চলো আবার</button>
-      <button id="sound"></button>
-      <button id="full">ফুল স্ক্রিন</button>
-      <button id="home">শুরুর পাতা</button>
+      <div class="choices">
+        <button id="sound"></button>
+        <button class="lang" lang="en">English</button>
+        <button id="full">ফুল স্ক্রিন</button>
+        <button id="home">শুরুর পাতা</button>
+      </div>
     </div>
     <p class="keys">নড়াচড়া: তীর / WASD · পাথর: Space বা মাউস · ছুট: Shift</p>
     <small id="info"></small>
@@ -72,6 +76,7 @@
 <script src="js/aquarium-art.js"></script>
 <script src="js/art.js"></script>
 <script src="js/post.js"></script>
+<script src="js/english.js"></script>
 <script src="js/engine.js"></script>
 <script src="js/world.js"></script>
 <script src="js/creatures.js"></script>
