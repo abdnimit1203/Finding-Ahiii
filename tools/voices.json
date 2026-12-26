@@ -1,0 +1,17 @@
+{
+  "base": "A family cartoon about sea animals. Natural, everyday Bangladeshi Bangla, acted like a good animated film, not read aloud. FULL, CLEAR voice. No whispering. Not an advertisement. Every paragraph is one separate line from a different moment of the film: say each one completely, and leave two full seconds of silence between paragraphs.",
+  "cast": {
+    "hero": {"voice": "Umbriel", "style": "You are Tiffy, a sleepy adult cartoon turtle who misses his best friend. Tired and slow when he is sad, quietly determined when he decides something, warm and simple with friends."},
+    "ahi": {"voice": "Leda", "style": "You are Ahi, a cheerful grown-up cartoon turtle woman: bright, warm, playful, with light laughter. Brave and loud in a fight, soft at the end."},
+    "letters": {"voice": "Leda", "style": "You are Ahi, a grown-up cartoon turtle woman, reading aloud letters she wrote to a friend. Slow, warm, a small smile in the voice, like a memory in a film."},
+    "lalu": {"voice": "Puck", "style": "You are Lalu, a small, funny, fast-talking clownfish and best friend. Lively, a bit annoyed, scared in the dark, always loyal. Short lines are quick cheerful shouts."},
+    "shark": {"voice": "Orus", "style": "You are Fang, a big rough shark with a slow, dangerous chuckle, but lonely. Deeply moved and soft when someone is kind; a loud, loyal friend."},
+    "octo": {"voice": "Algenib", "style": "You are the giant octopus king, the villain: very deep, gravelly, slow, menacing, with a slow evil laugh, lonely underneath."},
+    "crab": {"voice": "Alnilam", "style": "You are Captain Crab, a boastful, funny cartoon gatekeeper with a big laugh; out of breath, shocked and kind after he loses."},
+    "holdi": {"voice": "Kore", "style": "You are a gossipy, warm old aunt fish."},
+    "neela": {"voice": "Aoede", "style": "You are a careful fish who speaks in a low but clear voice, warning a stranger."},
+    "whale": {"voice": "Gacrux", "style": "You are an ancient grandmother whale: very old, slow, deep, kind and wise."},
+    "baby": {"voice": "Leda", "style": "You are a small cartoon octopus, first crying, then shy, then very happy."},
+    "story": {"voice": "Charon", "style": "You are the storyteller of a warm, cinematic sea tale, looking back on something that happened long ago: calm, deep, dreamy, unhurried."}
+  }
+}

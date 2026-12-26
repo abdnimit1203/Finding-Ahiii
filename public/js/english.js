@@ -10,6 +10,7 @@ const EN = {
   'আহির খোঁজে': 'Finding Ahiii', 'আহির': 'Finding', 'খোঁজে': 'Ahiii', 'একটা কচ্ছপ, একটা তোয়ালে, আর একটা কথা রাখার গল্প': 'A turtle, a towel, and a promise to keep',
   'শুরু করো': 'Start', 'নতুন করে শুরু': 'New game', 'চালিয়ে যাও': 'Continue', 'বাদ দাও ›': 'Skip ›', 'পাথর': 'Stone', 'ছুট': 'Dash',
   'একটু জিরাই': 'Taking a break', 'চলো আবার': 'Back to it', 'ফুল স্ক্রিন': 'Full screen', 'শুরুর পাতা': 'Title screen', 'সাউন্ড চালু করো': 'Turn sound on', 'সাউন্ড বন্ধ করো': 'Turn sound off',
+  'ভয়েস চালু করো': 'Turn voices on', 'ভয়েস বন্ধ করো': 'Turn voices off',
   'নড়াচড়া: তীর / WASD · পাথর: Space বা মাউস · ছুট: Shift': 'Move: arrows / WASD · Stone: Space or mouse · Dash: Shift',
   'ইশ!': 'Oh no!', 'আবার খেলো': 'Play again', 'শেষ চেকপয়েন্ট থেকে শুরু হবে': 'You will start from the last checkpoint',
   'জীবন': 'Lives', 'থামাও': 'Pause', 'পাথর ছোড়ো': 'Throw a stone', 'জোরে সাঁতার': 'Swim fast',

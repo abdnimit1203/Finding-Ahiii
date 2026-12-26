@@ -310,6 +310,8 @@ const Talk = (() => {
   let shown = 0;
   let clock = 0;
   let done = null;
+  let voice = null;
+  let spokenFor = 0;
 
   function face(dt) {
     const c = pic.getContext('2d');
@@ -322,9 +324,10 @@ const Talk = (() => {
     line.cast.face(c, line.mood, clock);
   }
   return {
-    /** lines: [who, text, mood] with `who` from CAST */
+    /** lines: [who, text, mood, echo] with `who` from CAST. With a voice the next line comes by itself */
     async say(...lines) {
-      for (const [who, words, mood] of lines) {
+      Sound.ready(lines.map((l) => VOICE[l[1]]));
+      for (const [who, words, mood, echo] of lines) {
         if (G.skipping) break;
         const cast = CAST[who];
         line = {cast, mood, words, parts: split(tr(words))};
@@ -335,9 +338,14 @@ const Talk = (() => {
         box.classList.toggle('villain', !!cast.villain);
         name.textContent = tr(cast.name);
         text.textContent = '';
-        if (cast.start) sfx(cast.start, {vol: 0.8, rate: cast.rate || 1});
+        voice?.stop();
+        voice = Sound.speak(VOICE[words], echo ?? (post.sepiaTo ? 0.6 : cast.echo || 0));
+        spokenFor = 0;
+        if (cast.start && !voice) sfx(cast.start, {vol: 0.8, rate: cast.rate || 1});
         await until(() => done || G.skipping);
       }
+      voice?.stop();
+      voice = null;
       this.close();
     },
     next() {
@@ -355,12 +363,18 @@ const Talk = (() => {
       clock += dt;
       const before = Math.floor(shown);
       if (shown < line.parts.length) {
-        shown = Math.min(line.parts.length, shown + dt * 30);
+        // The letters keep pace with the voice
+        const pace = voice?.length ? line.parts.length / Math.max(0.4, voice.length * 0.85) : voice && !voice.failed && clock < 1.5 ? 0 : 30;
+        shown = Math.min(line.parts.length, shown + dt * pace);
         const now = Math.floor(shown);
         if (now !== before) {
           text.textContent = line.parts.slice(0, now).join('');
-          if (now % 3 === 0 && line.parts[now - 1] !== ' ') sfx(line.cast.voice || ['blip1', 'blip2', 'blip3'], {vol: 0.4, rate: line.cast.pitch || 1, vary: 0.15});
+          if (!voice?.length && now % 3 === 0 && line.parts[now - 1] !== ' ') sfx(line.cast.voice || ['blip1', 'blip2', 'blip3'], {vol: 0.4, rate: line.cast.pitch || 1, vary: 0.15});
         }
+      }
+      if (voice?.length) {
+        spokenFor += dt;
+        if (spokenFor > Math.max(voice.length, line.parts.length * 0.045) + 0.5) done = true;
       }
       box.querySelector('.next').style.visibility = shown >= line.parts.length ? '' : 'hidden';
       face(dt);
@@ -432,10 +446,12 @@ const UI = {
     G.paused = on;
     $('menu').hidden = !on;
     this.menuWords();
+    Sound.hold(on);
     if (!on) J.menu();
   },
   menuWords() {
     $('sound').textContent = tr(Sound.isMuted() ? 'সাউন্ড চালু করো' : 'সাউন্ড বন্ধ করো');
+    $('voice').textContent = tr(Sound.voiceOn() ? 'ভয়েস বন্ধ করো' : 'ভয়েস চালু করো');
     $('info').textContent = `${bn(Math.round(speed.fps))} FPS · ${tr('ছবি')} ${bn(Math.round(quality * 100))}%${STEPS[speed.step].lite ? ` · ${tr('হালকা আলো')}` : ''}`;
   },
   playing(on) {

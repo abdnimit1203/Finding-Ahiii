@@ -82,4 +82,6 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 @media (hover:none){.keys,#full.no{display:none}}
 @media (min-height:700px){#app:not(.turned) #hud{scale:1.3;transform-origin:0 0}#dialog{min-height:120px}}
 #title .corner{position:absolute;top:calc(12px + var(--st));right:calc(14px + var(--sr));min-height:44px;padding:4px 18px;font-size:15px}
-#menu .choices{display:grid;grid-template-columns:repeat(2,minmax(170px,1fr));gap:10px}
+#menu .choices{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+#menu .choices button{grid-column:span 2;min-width:176px;padding:7px 14px}#menu #full,#menu #home{grid-column:span 3}#menu #full.no+#home{grid-column:span 6}
+#menu{background:rgb(6 18 38/.86)}

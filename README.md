@@ -31,7 +31,8 @@ All paths are inside `public/`.
 | `js/engine.js` | Screen, input, camera, particles, dialogue, scene timing |
 | `js/english.js` | The English version: every Bangla line and its translation. Add new lines here too |
 | `js/post.js` | WebGL layer: water bend, light rays, bloom, shock waves |
-| `js/audio.js` | Effects, music, arcade beeps |
+| `js/audio.js` | Effects, music, arcade beeps, spoken lines |
+| `voice/`, `js/voice-list.js` | Spoken lines (Bangla) and which file says which line; made by `tools/voices.py` |
 | `js/art.js`, `js/aquarium-art.js` | Drawings; the second file comes from VectorTrim |
 | `js/sfx-data.js` | Recorded effects as base64 (generated, do not edit) |
 
@@ -42,7 +43,7 @@ Add a block to `STAGES` in `js/stages.js`, at the place where it should come in 
 
 ```js
 {
-  id: 'ice', chapter: 4, title: 'বরফের দেশ', sub: 'ঠান্ডা!', theme: 'garden',
+  id: 'ice', title: 'বরফের দেশ', sub: 'ঠান্ডা!', theme: 'garden',
   music: ['ocean'], length: 5000, start: [200, 380], seed: 9,
   build(b) {
     b.pearls(400, 300, 900, 300, 8, 60);  // from, to, how many, bow
@@ -58,5 +59,7 @@ Add a block to `STAGES` in `js/stages.js`, at the place where it should come in 
 ```
 
 `part: true` hides a stage from the chapter buttons. A new look goes into `THEMES` (`world.js`), a new villain into `villains.js` next to the others (use `bossBase`), a new speaker into `CAST` (`creatures.js`).
+
+New lines get a voice with `python tools/voices.py make` (free Gemini key; see the top of that file). Without one they are shown with beeps.
 
 Sources of all sounds: `CREDITS.md`.

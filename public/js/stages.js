@@ -47,7 +47,7 @@ const heroSays = (text, mood) => ['hero', text, mood];
 const STAGES = [
   /* ------------------------------------------------ 1 */
   {
-    id: 'garden', chapter: 1, title: 'প্রবাল বাগান', sub: 'যেখান থেকে সব শুরু', theme: 'garden', music: ['ocean'], length: 7000, start: [300, 420], seed: 7,
+    id: 'garden', title: 'প্রবাল বাগান', sub: 'যেখান থেকে সব শুরু', theme: 'garden', music: ['ocean'], length: 7000, start: [300, 420], seed: 7,
     build(b) {
       b.pearls(620, 420, 1000, 420, 7, 90);
       b.reef(1180, 190, 2);
@@ -131,7 +131,7 @@ const STAGES = [
   },
   /* ------------------------------------------------ 2a */
   {
-    id: 'kelp', chapter: 2, title: 'শ্যাওলার বন', sub: 'দাঁতালের এলাকা', theme: 'kelp', music: ['ocean'], length: 6500, start: [200, 380], seed: 21,
+    id: 'kelp', title: 'শ্যাওলার বন', sub: 'দাঁতালের এলাকা', theme: 'kelp', music: ['ocean'], length: 6500, start: [200, 380], seed: 21,
     build(b) {
       b.pearls(420, 360, 760, 360, 6, 70);
       b.add(friend('neela', 900, 420, async (me) => {
@@ -202,7 +202,7 @@ const STAGES = [
   },
   /* ------------------------------------------------ 2b */
   {
-    id: 'chase', chapter: 2, part: true, title: 'দৌড়া!', sub: 'পিছনে তাকাইও না', theme: 'storm', music: ['chase'], length: 11400, start: [420, 380], seed: 33, speed: 285, helper: true,
+    id: 'chase', part: true, title: 'দৌড়া!', sub: 'পিছনে তাকাইও না', theme: 'storm', music: ['chase'], length: 11400, start: [420, 380], seed: 33, speed: 285, helper: true,
     build(b) {
       let gap = 380;
       for (let i = 0; i < 20; i++) {
@@ -313,7 +313,7 @@ const STAGES = [
   },
   /* ------------------------------------------------ 3a */
   {
-    id: 'abyss', chapter: 3, title: 'অন্ধকার খাদ', sub: 'যেখানে আলো পৌঁছায় না', theme: 'abyss', music: ['abyss'], length: 6000, start: [200, 300], seed: 45, dark: 0.93, helper: true,
+    id: 'abyss', title: 'অন্ধকার খাদ', sub: 'যেখানে আলো পৌঁছায় না', theme: 'abyss', music: ['abyss'], length: 6000, start: [200, 300], seed: 45, dark: 0.93, helper: true,
     build(b) {
       const blue = [120, 220, 255];
       b.pearls(380, 330, 720, 420, 6, 0);
@@ -373,7 +373,7 @@ const STAGES = [
   },
   /* ------------------------------------------------ 3b */
   {
-    id: 'lair', chapter: 3, part: true, title: 'অক্টোরাজের গুহা', sub: 'শেষ লড়াই', theme: 'lair', music: ['abyss'], length: 1180, start: [150, 420], seed: 61, dark: 0.35, helper: true, zoom: 1,
+    id: 'lair', part: true, title: 'অক্টোরাজের গুহা', sub: 'শেষ লড়াই', theme: 'lair', music: ['abyss'], length: 1180, start: [150, 420], seed: 61, dark: 0.35, helper: true, zoom: 1,
     build(b) { b.roof(-20, 200, 2); },
     begin(L) {
       L.minX = 0;

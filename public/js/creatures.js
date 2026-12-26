@@ -34,10 +34,10 @@ const CAST = {
   holdi: {name: 'হলদে খালা', pitch: 1.15, start: 'cute8', face: fishFace('holdi')},
   dora: {name: 'ডোরা', pitch: 1.4, start: 'cute7', face: fishFace('dora')},
   rani: {name: 'রানি মাছ', pitch: 1, start: 'cute1', face: fishFace('rani')},
-  whale: {name: 'তিমি দাদি', pitch: 0.5, face: (c, m, t) => { c.scale(170, 170); c.translate(-0.62, 0); drawWhale(c, t, t % 4 > 3.8); }},
+  whale: {name: 'তিমি দাদি', pitch: 0.5, echo: 0.3, face: (c, m, t) => { c.scale(170, 170); c.translate(-0.62, 0); drawWhale(c, t, t % 4 > 3.8); }},
   crab: {name: 'কাঁকড়া সর্দার', villain: true, pitch: 0.7, start: ['crab1', 'crab2', 'crab3'], face: (c, m, t) => { c.scale(70, 70); c.translate(0, 0.15); drawCrabBoss(c, t, m === 'hurt'); }},
   shark: {name: 'দাঁতাল', villain: true, pitch: 0.5, start: ['shark2', 'shark3'], rate: 0.7, face: (c, m, t) => { c.scale(130, 130); c.translate(-0.45, 0.05); drawShark(c, {t: t * 3, jaw: m === 'soft' ? 0 : 0.4 + Math.sin(t * 9) * 0.3, angry: m !== 'soft', dark: '#3a4a68', mid: '#5a6d92', scar: true}); }},
-  octo: {name: 'অক্টোরাজ', villain: true, pitch: 0.4, start: ['octo1', 'octo4', 'octo5'], face: (c, m, t) => { c.scale(62, 62); c.translate(0, 0.55); drawOctopusHead(c, {t, mood: m || 'angry'}); }},
+  octo: {name: 'অক্টোরাজ', villain: true, pitch: 0.4, echo: 0.22, start: ['octo1', 'octo4', 'octo5'], face: (c, m, t) => { c.scale(62, 62); c.translate(0, 0.55); drawOctopusHead(c, {t, mood: m || 'angry'}); }},
   baby: {name: 'ছোট্ট অক্টো', pitch: 1.7, start: 'sad', face: (c, m, t) => { c.scale(62, 62); c.translate(0, 0.5); drawOctopusHead(c, {t, mood: m || 'cry', baby: true}); }},
 };
 
@@ -288,7 +288,7 @@ function drawPlayer(c) {
 /* ---------- Lalu, the helper ---------- */
 const Lalu = {
   on: false, x: 0, y: 0, face: 1, wait: 2, gift: 18, says: '', sayTime: 0,
-  tell(text, s = 3) { this.says = text; this.sayTime = s; },
+  tell(text, s = 3) { this.says = text; this.sayTime = s; Sound.speak(VOICE[text]); },
   upd(dt) {
     if (!this.on) return;
     const tx = this.to ? this.to.x : P.x - P.look * 58;
@@ -683,7 +683,7 @@ const letter = (x, y, id) => ({
     J.letter();
     sfx('letter', {vol: 0.6});
     burst('heart', x, y, 10, 150);
-    aside(() => scene(() => say(['ahi', LETTERS[id], 'happy']), false));
+    aside(() => scene(() => say(['ahi', LETTERS[id], 'happy', 0.6]), false));
   },
   draw(c) {
     const by = y + Math.sin(this.t * 1.4) * 8;

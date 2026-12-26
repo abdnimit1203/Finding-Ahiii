@@ -9,6 +9,14 @@ self.addEventListener('fetch', (e) => {
     e.respondWith(music(request));
     return;
   }
+  // A voice never changes: new words get a new file
+  if (request.url.includes('/voice/')) {
+    e.respondWith(caches.match(request).then((hit) => hit || fetch(request).then((res) => {
+      if (res.ok) { const copy = res.clone(); e.waitUntil(caches.open(CACHE).then((c) => c.put(request, copy))); }
+      return res;
+    })));
+    return;
+  }
   e.respondWith(fetch(request).then((res) => {
     if (res.ok) { const copy = res.clone(); e.waitUntil(caches.open(CACHE).then((c) => c.put(request, copy))); }
     return res;

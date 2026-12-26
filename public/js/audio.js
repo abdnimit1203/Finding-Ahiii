@@ -122,9 +122,71 @@ const Sound = (() => {
     }
   }
 
+  /* ---------- spoken lines (voice/*.mp3, listed in voice-list.js) ---------- */
+  let voiceOn = true;
+  try { voiceOn = localStorage.getItem('ahi-voice') !== '0'; } catch { /* storage blocked */ }
+  const spoken = {}; // id: promise of a buffer
+  const talking = new Set();
+  let hall = null;
+  const load = (id) => (spoken[id] ??= fetch(`voice/${id}.mp3`).then((r) => { if (!r.ok) throw Error(id); return r.arrayBuffer(); }).then((b) => ac.decodeAudioData(b)).catch(() => { delete spoken[id]; return null; }));
+  const canSpeak = () => !!ac && voiceOn && !muted && !isFile;
+  /** Gets the next lines ready, so nobody waits for them */
+  function ready(ids) { if (canSpeak()) ids.forEach((id) => id && load(id)); }
+  /** A big soft room: noise that fades out */
+  function room() {
+    if (hall) return hall;
+    const ir = ac.createBuffer(2, ac.sampleRate * 2.6, ac.sampleRate);
+    for (const ch of [0, 1]) {
+      const d = ir.getChannelData(ch);
+      let soft = 0;
+      for (let i = 0; i < d.length; i++) { soft += (Math.random() * 2 - 1 - soft) * 0.35; d[i] = soft * (1 - i / d.length) ** 3.2; }
+    }
+    hall = ac.createConvolver();
+    hall.buffer = ir;
+    hall.connect(master);
+    return hall;
+  }
+  /** `echo` 0..1: how far away and dreamy it sounds. The result knows `length` (seconds) once it is loaded; null: no voice */
+  function speak(id, echo = 0) {
+    if (!id || !canSpeak()) return null;
+    const v = {length: 0, failed: false, stopped: false, src: null, gain: null, stop() {
+      this.stopped = true;
+      talking.delete(this);
+      if (this.src) { this.gain.gain.setTargetAtTime(0, ac.currentTime, 0.04); this.src.stop(ac.currentTime + 0.25); }
+    }};
+    load(id).then((buffer) => {
+      if (v.stopped) return;
+      if (!buffer) { v.failed = true; return; }
+      v.src = ac.createBufferSource();
+      v.src.buffer = buffer;
+      v.gain = ac.createGain();
+      v.gain.gain.value = 1.15;
+      const dry = ac.createGain();
+      dry.gain.value = 1 - echo * 0.45;
+      v.src.connect(v.gain).connect(dry).connect(master);
+      if (echo) {
+        const wet = ac.createGain();
+        wet.gain.value = echo;
+        v.gain.connect(wet).connect(room());
+      }
+      v.src.onended = () => talking.delete(v);
+      v.src.start();
+      v.length = buffer.duration;
+      talking.add(v);
+    });
+    return v;
+  }
+  /** The pause menu holds the words */
+  function hold(on) { for (const v of talking) v.src.playbackRate.value = on ? 0 : 1; }
+  function toggleVoice() {
+    voiceOn = !voiceOn;
+    if (!voiceOn) for (const v of [...talking]) v.stop();
+    try { localStorage.setItem('ahi-voice', voiceOn ? '1' : '0'); } catch { /* storage blocked */ }
+  }
+
   let duck = 1;
   function update(dt, ducked) {
-    duck += ((ducked ? 0.45 : 1) - duck) * Math.min(1, dt * 3);
+    duck += ((talking.size ? 0.3 : ducked ? 0.45 : 1) - duck) * Math.min(1, dt * 3);
     for (const [name, t] of Object.entries(tracks)) {
       const want = playing.has(name) ? VOL[name] * duck : 0;
       t.level += Math.sign(want - t.level) * Math.min(Math.abs(want - t.level), dt * 0.7);
@@ -155,7 +217,7 @@ const Sound = (() => {
     try { localStorage.setItem('ahi-muted', muted ? '1' : '0'); } catch { /* storage blocked */ }
     return muted;
   }
-  return {unlock, sfx, music, update, sleep, toggle, jingles, isMuted: () => muted};
+  return {unlock, speak, ready, hold, toggleVoice, voiceOn: () => voiceOn, sfx, music, update, sleep, toggle, jingles, isMuted: () => muted};
 })();
 const J = Sound.jingles;
 const sfx = Sound.sfx;

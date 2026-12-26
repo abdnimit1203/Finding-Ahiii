@@ -3,8 +3,13 @@ const SAVE_KEY = 'finding-ahi';
 const save = (() => {
   try { return {stage: 0, best: -1, letters: [], pearls: 0, ...JSON.parse(localStorage.getItem(SAVE_KEY) || '{}')}; } catch { return {stage: 0, best: -1, letters: [], pearls: 0}; }
 })();
+// Stages are remembered by name, so a new one can be put between the others
+const stageAt = (id, i) => { const n = STAGES.findIndex((s) => s.id === id); return n < 0 ? Math.min(i, STAGES.length - 1) : n; };
+if (save.stageId) save.stage = stageAt(save.stageId, save.stage);
+if (save.bestId) save.best = stageAt(save.bestId, save.best);
+STAGES.forEach((s, i) => { s.chapter = (STAGES[i - 1]?.chapter || 0) + (s.part ? 0 : 1); });
 function saveGame() {
-  Object.assign(save, {letters: G.letters, pearls: G.pearls});
+  Object.assign(save, {letters: G.letters, pearls: G.pearls, stageId: STAGES[save.stage]?.id, bestId: STAGES[save.best]?.id});
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch { /* storage blocked: the game still runs */ }
 }
 
@@ -371,6 +376,7 @@ $('play').onclick = () => begin(newGame);
 $('continue').onclick = () => begin(() => playStage(Math.min(save.stage || 0, STAGES.length - 1)));
 $('pause').onclick = () => UI.togglePause(true);
 $('resume').onclick = () => UI.togglePause(false);
+$('voice').onclick = () => { Sound.toggleVoice(); UI.menuWords(); };
 $('sound').onclick = () => { Sound.toggle(); UI.menuWords(); };
 for (const el of document.querySelectorAll('.lang')) el.onclick = () => {
   Lang.toggle();
