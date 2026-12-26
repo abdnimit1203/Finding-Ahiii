@@ -319,7 +319,7 @@ async function ending() {
   await scene(async () => {
     const {hero, ahi} = Beach;
     const mid = cam.w / 2;
-    aside(() => tween(66, (k) => { Beach.sun = k; }, (t) => t));
+    aside(() => tween(86, (k) => { Beach.sun = k; }, (t) => t));
     await tween(7, (k) => { hero.x = lerp(-60, mid - 44, k); ahi.x = lerp(-160, mid + 46, k); }, (t) => 1 - (1 - t) ** 1.6);
     hero.pose = 'front';
     hero.face = 1;

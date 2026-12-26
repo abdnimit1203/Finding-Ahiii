@@ -41,6 +41,8 @@ function builder(L) {
   return b;
 }
 
+/** The whole arena of a villain fits on the screen, also on a computer's, which is less wide than a phone's */
+const seeAll = (L) => { L.zoom = Math.min(1, cam.w / (L.maxX - L.minX)); };
 const lookAt = (x, y, z = 1.35) => { cam.focus = {x, y}; cam.zTo = z; };
 const heroSays = (text, mood) => ['hero', text, mood];
 
@@ -87,6 +89,7 @@ const STAGES = [
       await until(() => P.x > 6060 && !P.dead);
       // The crab chief
       Object.assign(L, {minX: 5830, maxX: 5830 + Math.max(1120, cam.w)});
+      seeAll(L);
       L.check = {x: 6000, y: 420};
       const B = (G.boss = makeCrabBoss(L.maxX - 190));
       Lalu.on = true;
@@ -373,11 +376,12 @@ const STAGES = [
   },
   /* ------------------------------------------------ 3b */
   {
-    id: 'lair', part: true, title: 'অক্টোরাজের গুহা', sub: 'শেষ লড়াই', theme: 'lair', music: ['abyss'], length: 1180, start: [150, 420], seed: 61, dark: 0.35, helper: true, zoom: 1,
+    id: 'lair', part: true, title: 'অক্টোরাজের গুহা', sub: 'শেষ লড়াই', theme: 'lair', music: ['abyss'], length: 1180, start: [150, 420], seed: 61, dark: 0.35, helper: true,
     build(b) { b.roof(-20, 200, 2); },
     begin(L) {
       L.minX = 0;
       L.length = L.maxX = Math.max(1180, Math.ceil(cam.w));
+      seeAll(L);
       L.cage = makeCage(L.maxX - 480, 235);
       G.actors.push(L.cage);
       G.boss = makeOctoraj(L.cage);
